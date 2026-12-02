@@ -48,7 +48,7 @@ window.MEETLITE_CONFIG = {
 
   // The address of your website, for example "https://julking-hub.github.io/".
   // Used when someone shares the app link. Leave empty to use the address in the browser.
-  siteUrl: "",
+  siteUrl: "https://itsgulking-hub.github.io/",
 
   // "Continue with Google". Paste the Client ID from Google Cloud here.
   // It looks like 123456789-abcdef.apps.googleusercontent.com  (see NOTES.md, section Google sign-in)
@@ -64,7 +64,7 @@ window.MEETLITE_CONFIG = {
 
   // Optional: locks the live part of the Admin panel to your passcode.
   // Open the Admin panel, create your passcode, and copy the line it shows here.
-  ownerHash: "",
+  ownerHash: "153d607c5455af46b6e04aa5da505e3987bd0c25d747080844c08346eb1c5a1f",
 
   // Optional TURN credentials for students on restrictive networks.
   // Paste the credential-scoped ICE URL supplied by your TURN provider here.
@@ -11525,7 +11525,17 @@ $("fIn").addEventListener("submit", async e => {
   e.preventDefault(); say("");
   const id = $("inId").value.trim().toLowerCase(), pw = $("inPw").value;
   if (!id || !pw) { say("Type your name (or Gmail) and your password."); return; }
-  const a = accounts().find(x => x.id === pickedSaved) || accounts().find(x => x.name.toLowerCase() === id || (x.email && x.email === id));
+  let a = accounts().find(x => x.id === pickedSaved) || accounts().find(x => x.name.toLowerCase() === id || (x.email && x.email === id));
+  if (!a && id.indexOf("@") > 0 && window.MLCloud) {
+    try {
+      const p = await MLCloud.login(id, pw), list = accounts();
+      let nm = String(p.name || id.split("@")[0]).slice(0, 30);
+      if (list.some(x => x.name.toLowerCase() === nm.toLowerCase())) nm = (nm.slice(0, 27) + " 2");
+      const salt = newSalt();
+      a = {id: "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: nm, email: id, pic: p.pic || "", salt: salt, hash: await hashPw(pw, salt), cloud: p.uid};
+      list.push(a); saveAccounts(list);
+    } catch (x) { say(x && x.code === "auth/network-request-failed" ? "No internet. Please try again." : "Wrong Gmail or password, or this Gmail has no online account yet."); return; }
+  }
   if (!a || a.google) { say(a && a.google ? "This account uses Google. Press Continue with Google." : "No account found on this device. Open Create account first."); return; }
   if (await hashPw(pw, a.salt) !== a.hash) { say("Wrong password. Please try again."); $("inPw").value = ""; return; }
   startSession(a);
@@ -11566,9 +11576,11 @@ $("fUp").addEventListener("submit", async e => {
   if (edit) {
     const a = list.find(x => x.id === me.id); a.name = name; a.email = mail; a.pic = pendingPic || "";
     if (pw && !a.google) { a.salt = newSalt(); a.hash = await hashPw(pw, a.salt); }
+    if (a.cloud && window.MLCloud) MLCloud.saveProfile(a.cloud, a.name, a.pic).catch(() => {});
     saveAccounts(list); closeAuth(); renderAccount(); return;
   }
   const salt = newSalt(), a = {id: "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: name, email: mail, pic: pendingPic || "", salt: salt, hash: await hashPw(pw, salt)};
+  if (mail && window.MLCloud) { try { const r = await MLCloud.register(mail, pw, name, a.pic); a.cloud = r.uid; } catch (x) { if (x && x.code === "auth/email-already-in-use") { say("This Gmail already has an online account. Open Sign in and use your Gmail and password."); return; } console.warn("Online sign-up skipped:", x); } }
   list.push(a); saveAccounts(list); startSession(a);
 });
 function saveAccounts(l) { save(ACC_KEY, l); }
@@ -13048,6 +13060,48 @@ $("netTest").addEventListener("click", netTest); $("netFailBtn").addEventListene
 $("netClose").addEventListener("click", () => { $("netModal").hidden = true; document.body.style.overflow = ""; });
 $("netModal").addEventListener("click", e => { if (e.target === $("netModal")) $("netClose").click(); });
 
+</script>
+<script>
+/* MeetLite cloud accounts (Firebase). Loads only when needed; local login keeps working if it fails. */
+window.MLCloud = (function () {
+  const FB = {
+    apiKey: "AIzaSyDsYsI_IJWkfwaNAS3WNWv0lyJoYbQMGCE",
+    authDomain: "meetlite-c20f7.firebaseapp.com",
+    projectId: "meetlite-c20f7",
+    storageBucket: "meetlite-c20f7.firebasestorage.app",
+    messagingSenderId: "473531544121",
+    appId: "1:473531544121:web:6632e6a0974c55b2fb13e8"
+  };
+  const V = "10.12.2", BASE = "https://www.gstatic.com/firebasejs/" + V + "/";
+  let M = null;
+  async function init() {
+    if (M) return M;
+    const [a, au, fs] = await Promise.all([import(BASE + "firebase-app.js"), import(BASE + "firebase-auth.js"), import(BASE + "firebase-firestore.js")]);
+    const app = a.initializeApp(FB);
+    M = {auth: au.getAuth(app), db: fs.getFirestore(app), A: au, F: fs};
+    return M;
+  }
+  return {
+    async register(email, pw, name, pic) {
+      const m = await init();
+      const cr = await m.A.createUserWithEmailAndPassword(m.auth, email, pw);
+      await m.F.setDoc(m.F.doc(m.db, "users", cr.user.uid), {name: String(name || ""), pic: String(pic || ""), email: email, role: "student", createdAt: m.F.serverTimestamp()}, {merge: true});
+      return {uid: cr.user.uid};
+    },
+    async login(email, pw) {
+      const m = await init();
+      const cr = await m.A.signInWithEmailAndPassword(m.auth, email, pw);
+      let d = {};
+      try { const sn = await m.F.getDoc(m.F.doc(m.db, "users", cr.user.uid)); if (sn.exists()) d = sn.data(); } catch (x) {}
+      return {uid: cr.user.uid, name: d.name || "", pic: d.pic || ""};
+    },
+    async saveProfile(uid, name, pic) {
+      const m = await init();
+      if (!m.auth.currentUser || m.auth.currentUser.uid !== uid) return;
+      await m.F.setDoc(m.F.doc(m.db, "users", uid), {name: String(name || ""), pic: String(pic || "")}, {merge: true});
+    }
+  };
+})();
 </script>
 </body>
 </html>
