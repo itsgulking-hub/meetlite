@@ -74,7 +74,7 @@ window.MEETLITE_CONFIG = {
 
   // Or provide TURN server entries directly if you already have them.
   // turn: {urls: ["turn:your-turn-host:443?transport=tcp"], username: "YOUR_USER", credential: "YOUR_PASSWORD"},
-  turn: null,
+  turn: {urls: ["turn:global.relay.metered.ca:80", "turn:global.relay.metered.ca:80?transport=tcp", "turn:global.relay.metered.ca:443", "turns:global.relay.metered.ca:443?transport=tcp"], username: "542205f579f6f92f4860d86c", credential: "3uLx6Co7of81+FG3"},
 
   // The free public meeting service can be slow or blocked. To use your own PeerJS server (see DEPLOY.md), for example:
   // peerServer: {host: "your-app.onrender.com", port: 443, path: "/", secure: true, key: "peerjs"}
