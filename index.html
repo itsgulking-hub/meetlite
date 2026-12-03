@@ -946,9 +946,19 @@ a:focus-visible {
   #viewRoom .vgrid:not(:has(> .tile:nth-child(4))) { grid-template-columns: 1fr !important; }
   #viewRoom .vgrid > .tile { width: 100%; }
 }
+/* Nothing in the class screen may be wider than the phone: a long teacher line used to stretch the whole column. */
+@media (max-width: 900px) {
+  .room-main { grid-template-columns: minmax(0, 1fr); }
+  .room-main > *, .room-main .side, .room-main .sidepane, .room-main .panel, .room-main .sidetabs { min-width: 0; max-width: 100%; }
+  .followbar .fbtxt { min-width: 0; flex: 1 1 0; overflow: hidden; }
+  .followbar .fbtxt b, .followbar .fbtxt small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+html, body.room-page { overflow-x: hidden; max-width: 100%; }
 /* Bottom buttons: all of them fit on a small phone (a teacher with many buttons can still scroll sideways) */
 @media (max-width: 480px) {
-  footer.controls .ctl { flex: 1 0 58px !important; min-width: 58px !important; padding: 0 5px !important; gap: 4px !important; font-size: 11.5px !important; }
+  footer.controls { flex-wrap: wrap !important; overflow: visible !important; gap: 6px !important; justify-content: center !important; }
+  footer.controls .ctl { flex: 1 0 22% !important; min-width: 0 !important; padding: 0 4px !important; gap: 4px !important; font-size: 11.5px !important; white-space: normal !important; line-height: 1.15 !important; text-align: center !important; overflow-wrap: anywhere; }
+  .room-main { padding-bottom: calc(var(--ctlh, 80px) + 18px) !important; }
 }
 
 .tile.fake {
@@ -11360,7 +11370,7 @@ function addTile(id, label, stream, isMe) {
     const pp = v.play();
     if (pp && pp.catch) pp.catch(() => {
       if (t.querySelector(".tapplay")) return;
-      const b = document.createElement("button"); b.type = "button"; b.className = "btn primary tapplay"; b.textContent = "Tap to watch";
+      const b = document.createElement("button"); b.type = "button"; b.className = "btn primary tapplay"; b.textContent = (stream.getVideoTracks && stream.getVideoTracks().length) ? "Tap to watch" : "Tap to hear";
       b.style.cssText = "position:absolute;left:10px;bottom:10px;z-index:5";
       b.onclick = () => { v.muted = false; v.play().catch(() => {}); b.remove(); };
       if (!t.style.position) t.style.position = "relative";
@@ -13150,6 +13160,15 @@ window.MLCloud = (function () {
       await m.F.setDoc(m.F.doc(m.db, "users", uid), {name: String(name || ""), pic: String(pic || "")}, {merge: true});
     }
   };
+})();
+</script>
+<script>
+/* Keeps the class content clear of the bottom buttons (they can take 1, 2 or 3 rows on a phone). */
+(function () {
+  function put() { var f = document.querySelector("footer.controls"); if (f) document.documentElement.style.setProperty("--ctlh", Math.ceil(f.getBoundingClientRect().height) + "px"); }
+  window.addEventListener("resize", put); window.addEventListener("orientationchange", put);
+  if (window.ResizeObserver) { var f = document.querySelector("footer.controls"); if (f) new ResizeObserver(put).observe(f); }
+  setInterval(put, 1500); put();
 })();
 </script>
 </body>
