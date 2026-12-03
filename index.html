@@ -946,6 +946,12 @@ a:focus-visible {
   #viewRoom .vgrid:not(:has(> .tile:nth-child(4))) { grid-template-columns: 1fr !important; }
   #viewRoom .vgrid > .tile { width: 100%; }
 }
+/* Computer screens: video and chat sit side by side (no big empty gap), chat is taller. */
+@media (min-width: 901px) {
+  .room-main { grid-template-columns: minmax(0, 1100px) 380px; justify-content: center; }
+  .tile.teacher { max-height: none; aspect-ratio: 16 / 9; }
+  .chatlog { height: clamp(260px, calc(100vh - 340px), 560px); }
+}
 /* Nothing in the class screen may be wider than the phone: a long teacher line used to stretch the whole column. */
 @media (max-width: 900px) {
   .room-main { grid-template-columns: minmax(0, 1fr); }
