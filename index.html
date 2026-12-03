@@ -936,6 +936,20 @@ a:focus-visible {
 .tile.teacher { grid-column: 1 / -1; order: -1; aspect-ratio: 16 / 9; max-height: 56vh; border-color: var(--brand, #2A63F0); }
 #t-host video { object-fit: contain; }
 .tile.teacher .nm { font-weight: 700; }
+/* Phones: one column, teacher and student boxes the same size, nothing wider than the screen. */
+.vgrid { grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); }
+.vgrid > .tile { min-width: 0; max-width: 100%; }
+@media (max-width: 700px) {
+  .vgrid { grid-template-columns: 1fr; }
+  .tile.teacher { aspect-ratio: 4 / 3; max-height: none; }
+  /* a student sees only 2 boxes (teacher + self): one column, same size. A teacher with many students keeps 2 columns. */
+  #viewRoom .vgrid:not(:has(> .tile:nth-child(4))) { grid-template-columns: 1fr !important; }
+  #viewRoom .vgrid > .tile { width: 100%; }
+}
+/* Bottom buttons: all of them fit on a small phone (a teacher with many buttons can still scroll sideways) */
+@media (max-width: 480px) {
+  footer.controls .ctl { flex: 1 0 58px !important; min-width: 58px !important; padding: 0 5px !important; gap: 4px !important; font-size: 11.5px !important; }
+}
 
 .tile.fake {
   background: var(--soft);
@@ -11537,7 +11551,12 @@ $("editProf").addEventListener("click", () => openAuth("edit"));
 function signOut() { try { localStorage.removeItem(SES_KEY); } catch (e) {} sessionStorage.removeItem("ml-adm"); renderAccount(); if (window.goView) goView("dashboard"); showGate(); }
 function confirmSignOut() { if (confirm("Sign out of MeetLite on this device?")) signOut(); }
 $("signOut").addEventListener("click", signOut);
-function startSession(a) { save(SES_KEY, a.id); closeAuth(); renderAccount(); }
+function startSession(a) {
+  save(SES_KEY, a.id); closeAuth(); renderAccount();
+  if (!role && !/room=/.test(location.hash)) {                                  // after login go straight to the Dashboard (not when joining a class by link)
+    try { show("home"); goView("dashboard"); window.scrollTo(0, 0); } catch (e) {}
+  }
+}
 
 // ----- sign in -----
 $("fIn").addEventListener("submit", async e => {
