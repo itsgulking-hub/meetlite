@@ -52,7 +52,7 @@ window.MEETLITE_CONFIG = {
 
   // "Continue with Google". Paste the Client ID from Google Cloud here.
   // It looks like 123456789-abcdef.apps.googleusercontent.com  (see NOTES.md, section Google sign-in)
-  googleClientId: "",
+  googleClientId: "473531544121-ilpcbt8i427dl8cuv9hbpfekmsghv6aq.apps.googleusercontent.com",
 
   // Visitor statistics from GoatCounter (free, goatcounter.com). If your GoatCounter
   // address is https://meetlite.goatcounter.com then write "meetlite" here.
@@ -932,6 +932,11 @@ a:focus-visible {
 }
 
 /* demo-only rules (placeholder tiles instead of video) */
+/* Teacher box on top, full width. Students below. */
+.tile.teacher { grid-column: 1 / -1; order: -1; aspect-ratio: 16 / 9; max-height: 56vh; border-color: var(--brand, #2A63F0); }
+#t-host video { object-fit: contain; }
+.tile.teacher .nm { font-weight: 700; }
+
 .tile.fake {
   background: var(--soft);
   display: grid;
@@ -10184,6 +10189,7 @@ html[data-theme="dark"] .lnk {
       </div>
       <input id="upName" placeholder="Your name (shown in class)" maxlength="30" autocomplete="name" required aria-label="Your name">
       <input id="upMail" type="email" placeholder="Gmail (optional)" autocomplete="email" aria-label="Gmail, optional">
+      <input id="upOldPw" type="password" placeholder="Current password (only if you change the password)" autocomplete="current-password" aria-label="Current password" hidden>
       <input id="upPw" type="password" placeholder="Create a password (at least 6 characters)" autocomplete="new-password" aria-label="Password">
       <button class="btn primary" type="submit" id="upBtn">Create account</button>
     </form>
@@ -10519,12 +10525,12 @@ function makeEye() {
   };
   return e;
 }
-function drawDots(cv, video, pts) {                                       // green dots on the eyes, aligned with the (cropped) video
+function drawDots(cv, video, pts) {                                       // black dots on the eyes, aligned with the (cropped) video
   const tw = cv.clientWidth, th = cv.clientHeight; if (cv.width !== tw) cv.width = tw; if (cv.height !== th) cv.height = th;
   const g = cv.getContext("2d"); g.clearRect(0, 0, tw, th);
   if (!pts || !video.videoWidth) return;
   const vw = video.videoWidth, vh = video.videoHeight, sc = Math.max(tw / vw, th / vh), ox = (tw - vw * sc) / 2, oy = (th - vh * sc) / 2;
-  g.fillStyle = "#00E676"; g.strokeStyle = "#ffffff"; g.lineWidth = 1.2;
+  g.fillStyle = "#000000"; g.strokeStyle = "#ffffff"; g.lineWidth = 1;
   pts.forEach(p => { g.beginPath(); g.arc(p.x * sc + ox, p.y * sc + oy, 3.6, 0, 7); g.fill(); g.stroke(); });
 }
 function paintEye(e, ids) {                                               // badge, timeline and minutes for a student panel or the test page
@@ -11245,6 +11251,7 @@ function onHostMsg(m) {
   if (m.type === "meta") {                                                                // the teacher let us in: start video and the eye check
     if (admitted) return; admitted = true;
     gotTeacher(m.host);
+    addTile("host", "Teacher (connecting...)", null, false);                        // the teacher box shows at once, video follows
     cfg.title = String(m.title).slice(0, 60); cfg.minutes = m.minutes; startedAt = m.startedAt; offset = m.now - Date.now(); ended = !!m.ended;
     $("roomTitle").textContent = cfg.title; document.title = cfg.title + " - MeetLite";
     $("shareHint").textContent = "You are in. Your picture is not shared: the teacher sees only your status, unless they turn your camera on. The eye check runs on your own device and sends only one word: Awake, Drowsy, Asleep or Away.";
@@ -11329,12 +11336,23 @@ function leaveRoom() {
 function addTile(id, label, stream, isMe) {
   let t = $("t-" + id);
   if (!t) {
-    t = document.createElement("div"); t.className = "tile"; t.id = "t-" + id;
+    t = document.createElement("div"); t.className = "tile" + ((id === "host" || (isMe && role === "host")) ? " teacher" : ""); t.id = "t-" + id;
     const v = document.createElement("video"); v.autoplay = true; v.playsInline = true; t.appendChild(v);
     if (isMe) { const c = document.createElement("canvas"); c.id = "cv"; t.appendChild(c); }
     const n = document.createElement("span"); n.className = "nm"; t.appendChild(n); $("grid").appendChild(t);
   }
   const v = t.querySelector("video"); v.srcObject = stream; v.muted = isMe; t.querySelector(".nm").textContent = label;
+  if (stream && !isMe) {                                                                  // phones can refuse to start a video by themselves: show a button
+    const pp = v.play();
+    if (pp && pp.catch) pp.catch(() => {
+      if (t.querySelector(".tapplay")) return;
+      const b = document.createElement("button"); b.type = "button"; b.className = "btn primary tapplay"; b.textContent = "Tap to watch";
+      b.style.cssText = "position:absolute;left:10px;bottom:10px;z-index:5";
+      b.onclick = () => { v.muted = false; v.play().catch(() => {}); b.remove(); };
+      if (!t.style.position) t.style.position = "relative";
+      t.appendChild(b);
+    });
+  }
 }
 function removeTile(id) { const t = $("t-" + id); if (t) t.remove(); }
 $("bMic").addEventListener("click", () => { const t = localStream && localStream.getAudioTracks()[0]; if (!t) return; t.enabled = !t.enabled; $("bMic").querySelector("span").textContent = t.enabled ? "Mute" : "Unmute"; $("bMic").classList.toggle("off", !t.enabled); });
@@ -11482,6 +11500,7 @@ function openAuth(mode) {
   if (mode === "in") renderSaved();
   if (mode !== "in") {
     $("upName").value = edit ? u.name : ""; $("upMail").value = edit ? (u.email || "") : ""; $("upPw").value = "";
+    $("upOldPw").hidden = !edit; $("upOldPw").value = "";
     $("upPw").placeholder = edit ? "New password (leave empty to keep the old one)" : "Create a password (at least 6 characters)";
     $("upBtn").textContent = edit ? "Save changes" : "Create account";
     pendingPic = edit ? (u.pic || "") : ""; paintPic();
@@ -11528,7 +11547,7 @@ $("fIn").addEventListener("submit", async e => {
   let a = accounts().find(x => x.id === pickedSaved) || accounts().find(x => x.name.toLowerCase() === id || (x.email && x.email === id));
   if (!a && id.indexOf("@") > 0 && window.MLCloud) {
     try {
-      const p = await MLCloud.login(id, pw), list = accounts();
+      const p = await Promise.race([MLCloud.login(id, pw), new Promise((_, rej) => setTimeout(() => rej({code: "auth/network-request-failed"}), 10000))]), list = accounts();
       let nm = String(p.name || id.split("@")[0]).slice(0, 30);
       if (list.some(x => x.name.toLowerCase() === nm.toLowerCase())) nm = (nm.slice(0, 27) + " 2");
       const salt = newSalt();
@@ -11574,13 +11593,19 @@ $("fUp").addEventListener("submit", async e => {
   if (!edit && pw.length < 6) { say("The password needs at least 6 characters."); return; }
   if (edit && pw && pw.length < 6) { say("The new password needs at least 6 characters."); return; }
   if (edit) {
-    const a = list.find(x => x.id === me.id); a.name = name; a.email = mail; a.pic = pendingPic || "";
-    if (pw && !a.google) { a.salt = newSalt(); a.hash = await hashPw(pw, a.salt); }
+    const a = list.find(x => x.id === me.id), oldMail = a.email;
+    if (pw && !a.google) {
+      const oldPw = $("upOldPw").value;
+      if (a.hash && await hashPw(oldPw, a.salt) !== a.hash) { say("To change the password, type your current password in the first box."); return; }
+      if (a.cloud && window.MLCloud && oldMail) { try { await Promise.race([MLCloud.changePassword(oldMail, oldPw, pw), new Promise((_, rej) => setTimeout(() => rej(new Error("timed out")), 10000))]); } catch (x) { say("The online password could not be changed. Check your internet and your current password."); return; } }
+      a.salt = newSalt(); a.hash = await hashPw(pw, a.salt);
+    }
+    a.name = name; a.email = mail; a.pic = pendingPic || "";
     if (a.cloud && window.MLCloud) MLCloud.saveProfile(a.cloud, a.name, a.pic).catch(() => {});
     saveAccounts(list); closeAuth(); renderAccount(); return;
   }
   const salt = newSalt(), a = {id: "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: name, email: mail, pic: pendingPic || "", salt: salt, hash: await hashPw(pw, salt)};
-  if (mail && window.MLCloud) { try { const r = await MLCloud.register(mail, pw, name, a.pic); a.cloud = r.uid; } catch (x) { if (x && x.code === "auth/email-already-in-use") { say("This Gmail already has an online account. Open Sign in and use your Gmail and password."); return; } console.warn("Online sign-up skipped:", x); } }
+  if (mail && window.MLCloud) { try { const r = await Promise.race([MLCloud.register(mail, pw, name, a.pic), new Promise((_, rej) => setTimeout(() => rej(new Error("online sign-up timed out")), 8000))]); a.cloud = r.uid; } catch (x) { if (x && x.code === "auth/email-already-in-use") { say("This Gmail already has an online account. Open Sign in and use your Gmail and password."); return; } console.warn("Online sign-up skipped:", x); } }
   list.push(a); saveAccounts(list); startSession(a);
 });
 function saveAccounts(l) { save(ACC_KEY, l); }
@@ -13085,7 +13110,7 @@ window.MLCloud = (function () {
     async register(email, pw, name, pic) {
       const m = await init();
       const cr = await m.A.createUserWithEmailAndPassword(m.auth, email, pw);
-      await m.F.setDoc(m.F.doc(m.db, "users", cr.user.uid), {name: String(name || ""), pic: String(pic || ""), email: email, role: "student", createdAt: m.F.serverTimestamp()}, {merge: true});
+      m.F.setDoc(m.F.doc(m.db, "users", cr.user.uid), {name: String(name || ""), pic: String(pic || ""), email: email, role: "student", createdAt: m.F.serverTimestamp()}, {merge: true}).catch(function (x) { console.warn("Profile not saved online:", x); });
       return {uid: cr.user.uid};
     },
     async login(email, pw) {
@@ -13094,6 +13119,11 @@ window.MLCloud = (function () {
       let d = {};
       try { const sn = await m.F.getDoc(m.F.doc(m.db, "users", cr.user.uid)); if (sn.exists()) d = sn.data(); } catch (x) {}
       return {uid: cr.user.uid, name: d.name || "", pic: d.pic || ""};
+    },
+    async changePassword(email, oldPw, newPw) {
+      const m = await init();
+      const cr = await m.A.signInWithEmailAndPassword(m.auth, email, oldPw);
+      await m.A.updatePassword(cr.user, newPw);
     },
     async saveProfile(uid, name, pic) {
       const m = await init();
