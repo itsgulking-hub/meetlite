@@ -11592,6 +11592,7 @@ $("fIn").addEventListener("submit", async e => {
   }
   if (!a || a.google) { say(a && a.google ? "This account uses Google. Press Continue with Google." : "No account found on this device. Open Create account first."); return; }
   if (await hashPw(pw, a.salt) !== a.hash) { say("Wrong password. Please try again."); $("inPw").value = ""; return; }
+  if (a.cloud && a.email && window.MLCloud) { MLCloud.ensure(a.email, pw).then(function () { if (window.cloudPublish) cloudPublish(); }).catch(function () {}); }
   startSession(a);
 });
 
@@ -11640,7 +11641,7 @@ $("fUp").addEventListener("submit", async e => {
     saveAccounts(list); closeAuth(); renderAccount(); return;
   }
   const salt = newSalt(), a = {id: "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: name, email: mail, pic: pendingPic || "", salt: salt, hash: await hashPw(pw, salt)};
-  if (mail && window.MLCloud) { try { const r = await Promise.race([MLCloud.register(mail, pw, name, a.pic), new Promise((_, rej) => setTimeout(() => rej(new Error("online sign-up timed out")), 8000))]); a.cloud = r.uid; } catch (x) { if (x && x.code === "auth/email-already-in-use") { say("This Gmail already has an online account. Open Sign in and use your Gmail and password."); return; } console.warn("Online sign-up skipped:", x); } }
+  if (mail && window.MLCloud) { try { const r = await Promise.race([MLCloud.register(mail, pw, name, a.pic), new Promise((_, rej) => setTimeout(() => rej(new Error("timed out")), 20000))]); a.cloud = r.uid; } catch (x) { if (x && x.code === "auth/email-already-in-use") { say("This Gmail already has an online account. Open Sign in and use your Gmail and password."); return; } console.warn("Online sign-up skipped:", x); try { roomToast("Online account was NOT created (" + ((x && (x.code || x.message)) || "error") + "). Saved on this device only."); } catch (e2) {} } }
   list.push(a); saveAccounts(list); startSession(a);
 });
 function saveAccounts(l) { save(ACC_KEY, l); }
@@ -13160,6 +13161,40 @@ window.MLCloud = (function () {
       const cr = await m.A.signInWithEmailAndPassword(m.auth, email, oldPw);
       await m.A.updatePassword(cr.user, newPw);
     },
+    async who() {
+      const m = await init();
+      if (m.auth.currentUser) return m.auth.currentUser;
+      return await new Promise(function (res) { const off = m.A.onAuthStateChanged(m.auth, function (u) { off(); res(u); }); setTimeout(function () { res(null); }, 4000); });
+    },
+    async ensure(email, pw) { const m = await init(); if (!m.auth.currentUser) await m.A.signInWithEmailAndPassword(m.auth, email, pw); },
+    async publish(d) {
+      const u = await this.who(); if (!u) return; const m = await init();
+      await m.F.setDoc(m.F.doc(m.db, "profiles", u.uid), Object.assign({}, d, {nameLower: String(d.name || "").toLowerCase(), updatedAt: m.F.serverTimestamp()}));
+    },
+    async search(q) {
+      const u = await this.who(); if (!u) return []; const m = await init();
+      const sn = await m.F.getDocs(m.F.query(m.F.collection(m.db, "profiles"), m.F.where("nameLower", ">=", q), m.F.where("nameLower", "<=", q + "\uf8ff"), m.F.limit(8)));
+      const out = []; sn.forEach(function (d) { if (d.id !== u.uid) out.push(Object.assign({uid: d.id}, d.data())); }); return out;
+    },
+    async setFollow(target, on, name) {
+      const u = await this.who(); if (!u) return; const m = await init(), ref = m.F.doc(m.db, "follows", u.uid + "_" + target);
+      if (on) await m.F.setDoc(ref, {from: u.uid, to: target, name: String(name || "").slice(0, 40), at: m.F.serverTimestamp()}); else await m.F.deleteDoc(ref);
+    },
+    async followers(uid) {
+      const u = await this.who(); if (!u) return []; const m = await init();
+      const sn = await m.F.getDocs(m.F.query(m.F.collection(m.db, "follows"), m.F.where("to", "==", uid || u.uid), m.F.limit(100)));
+      const out = []; sn.forEach(function (d) { out.push(d.data()); }); return out;
+    },
+    async recordView(target, name) {
+      const u = await this.who(); if (!u || u.uid === target) return; const m = await init();
+      await m.F.setDoc(m.F.doc(m.db, "views", target + "_" + u.uid), {target: target, viewer: u.uid, name: String(name || "").slice(0, 40), at: m.F.serverTimestamp()});
+    },
+    async viewers() {
+      const u = await this.who(); if (!u) return []; const m = await init();
+      const sn = await m.F.getDocs(m.F.query(m.F.collection(m.db, "views"), m.F.where("target", "==", u.uid), m.F.limit(40)));
+      const out = []; sn.forEach(function (d) { out.push(d.data()); });
+      out.sort(function (a, b) { return ((b.at && b.at.seconds) || 0) - ((a.at && a.at.seconds) || 0); }); return out;
+    },
     async saveProfile(uid, name, pic) {
       const m = await init();
       if (!m.auth.currentUser || m.auth.currentUser.uid !== uid) return;
@@ -13175,6 +13210,82 @@ window.MLCloud = (function () {
   window.addEventListener("resize", put); window.addEventListener("orientationchange", put);
   if (window.ResizeObserver) { var f = document.querySelector("footer.controls"); if (f) new ResizeObserver(put).observe(f); }
   setInterval(put, 1500); put();
+})();
+</script>
+<script>
+/* Online profiles: search other people, banner, follow, followers and who viewed. Works for accounts made with a Gmail. */
+(function () {
+  function cu() { try { var u = getUser(); return u && u.cloud ? u : null; } catch (e) { return null; } }
+  function ago(sec) { if (!sec) return ""; var m = Math.max(1, Math.round((Date.now() / 1000 - sec) / 60)); return m < 60 ? m + " min ago" : m < 1440 ? Math.round(m / 60) + " h ago" : Math.round(m / 1440) + " d ago"; }
+  window.cloudPublish = function () {
+    if (!cu() || !window.MLCloud) return; clearTimeout(cloudPublish.t);
+    cloudPublish.t = setTimeout(function () {
+      try {
+        var p = myProf(), av = myAvatar(), b = p.banner || {t: "preset", i: 0};
+        if (b.t === "image") b = (safeImg(b.d) && b.d.length < 380000) ? {t: "image", d: b.d} : {t: "preset", i: 0};
+        MLCloud.publish({name: profName(), headline: p.headline || "", org: p.org || "", place: p.place || "", about: String(p.about || "").slice(0, 300), skills: (p.skills || []).slice(0, 12), banner: b, pic: (av && av.length < 150000) ? av : ""}).catch(function (e) { console.warn("Profile not shared online:", e); });
+      } catch (e) {}
+    }, 1500);
+  };
+  var _sp = saveProf; saveProf = function (p) { _sp(p); cloudPublish(); };
+  var _sa = setAvatar; setAvatar = function (d) { var r = _sa(d); cloudPublish(); return r; };
+  setTimeout(cloudPublish, 3000);
+
+  // follow also goes online
+  var _tf = toggleFollow;
+  toggleFollow = function (uid, nm) {
+    var now = _tf(uid, nm);
+    if (String(uid).indexOf("c:") === 0 && window.MLCloud && cu()) MLCloud.setFollow(String(uid).slice(2), !!now, profName()).catch(function (e) { console.warn("Follow not saved online:", e); });
+    return now;
+  };
+
+  // search: add people from the online list
+  var timer = null;
+  $("sIn").addEventListener("input", function () {
+    clearTimeout(timer); var q = $("sIn").value.trim().toLowerCase(); var old = $("sOut").querySelector(".cloudppl"); if (old) old.remove();
+    if (q.length < 2 || !cu() || !window.MLCloud) return;
+    timer = setTimeout(function () {
+      MLCloud.search(q).then(function (list) {
+        if ($("sIn").value.trim().toLowerCase() !== q || !list.length) return;
+        var o = $("sOut").querySelector(".cloudppl"); if (o) o.remove();
+        var d = document.createElement("div"); d.className = "cloudppl";
+        d.innerHTML = "<h4>People online</h4>" + list.map(function (x) { return '<button type="button" class="sr" data-scperson="' + esc(x.uid) + '"><b>' + esc(x.name || "User") + '</b><small>' + esc(x.headline || "MeetLite member") + (x.org ? " - " + esc(x.org) : "") + "</small></button>"; }).join("");
+        d._list = list; $("sOut").appendChild(d); window.__cloudList = list;
+      }).catch(function (e) { console.warn("Online search failed:", e); });
+    }, 350);
+  });
+  $("searchModal").addEventListener("click", function (e) {
+    var b = e.target.closest(".sr[data-scperson]"); if (!b) return;
+    var x = (window.__cloudList || []).find(function (y) { return y.uid === b.dataset.scperson; }); if (!x) return;
+    var a = peopleAll(), k = "c:" + x.uid;
+    a[k] = {uid: k, name: x.name || "User", headline: x.headline || "", org: x.org || "", place: x.place || "", about: x.about || "", skills: x.skills || [], pic: safeImg(x.pic) || "", banner: x.banner || {t: "preset", i: 0}, seen: Date.now()};
+    save("ml-people", a); openProfile(k);
+  });
+
+  // profile page: banner for others, followers, who viewed
+  var _rp = renderProfile;
+  renderProfile = function () { _rp(); cloudDecorate(); };
+  async function cloudDecorate() {
+    var root = $("profRoot"); if (!root || !cu() || !window.MLCloud) return;
+    var v = profView();
+    try {
+      if (v.mine) {
+        var r = await Promise.all([MLCloud.followers(), MLCloud.viewers()]), fers = r[0], views = r[1];
+        var loc = Object.keys(load("ml-followers", {})).length, tot = fers.length + loc;
+        var c = root.querySelector(".pf-count"); if (c) { var fg = Object.keys(load("ml-follow", {})).length; c.innerHTML = "<b>" + tot + "</b> follower" + (tot === 1 ? "" : "s") + " &nbsp;-&nbsp; <b>" + fg + "</b> following"; }
+        var old = root.querySelector("#cloudSocial"); if (old) old.remove();
+        var sec = document.createElement("div"); sec.id = "cloudSocial";
+        sec.innerHTML = '<section class="panel pf-sec"><h3>Followers (' + fers.length + ')</h3>' + (fers.length ? fers.map(function (f) { return '<div class="pf-person"><button type="button" data-prof="c:' + esc(f.from) + '"><b>' + esc(f.name || "Member") + "</b><small>" + esc(ago(f.at && f.at.seconds)) + "</small></button></div>"; }).join("") : '<p class="muted">Nobody has followed you online yet.</p>') + '</section>' +
+          '<section class="panel pf-sec"><h3>Who viewed your profile (' + views.length + ')</h3>' + (views.length ? views.map(function (f) { return '<div class="pf-person"><button type="button" data-prof="c:' + esc(f.viewer) + '"><b>' + esc(f.name || "Member") + "</b><small>" + esc(ago(f.at && f.at.seconds)) + "</small></button></div>"; }).join("") : '<p class="muted">No views yet.</p>') + '</section>';
+        root.appendChild(sec);
+      } else if (String(v.uid).indexOf("c:") === 0) {
+        var id = String(v.uid).slice(2);
+        MLCloud.recordView(id, profName()).catch(function () {});
+        var fl = await MLCloud.followers(id), c2 = root.querySelector(".pf-count");
+        if (c2) c2.innerHTML = "<b>" + fl.length + "</b> follower" + (fl.length === 1 ? "" : "s");
+      }
+    } catch (e) { console.warn("Online profile extras not loaded:", e); }
+  }
 })();
 </script>
 </body>
