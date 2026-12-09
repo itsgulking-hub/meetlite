@@ -9598,6 +9598,103 @@ html[data-theme="dark"] .lnk {
 }
 
 </style>
+<style id="home-plus">
+/* ---- Home page additions (same colours: blue, navy, gold) ---- */
+.hp-welcome{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;align-items:center;margin-bottom:10px;padding:12px 20px;border-radius:20px;color:#fff;position:relative;overflow:hidden;background:linear-gradient(120deg,#1D4ED8,#172554 70%);box-shadow:0 18px 40px rgba(23,37,84,.28)}
+.hp-welcome::after{content:"";position:absolute;right:-60px;top:-80px;width:260px;height:260px;border-radius:50%;background:rgba(96,165,250,.28);pointer-events:none}
+.hp-welcome small{font-weight:800;font-size:13px;color:#FBBF24;letter-spacing:.6px;text-transform:uppercase}
+.hp-welcome h2{margin:3px 0 4px;font-size:clamp(22px,2.6vw,28px);line-height:1.1;font-weight:900;color:#fff}
+.hp-welcome h2 em{font-style:normal;color:#FBBF24}
+.hp-welcome p{margin:0 0 9px;font-weight:600;font-size:14px;line-height:1.5;opacity:.92;color:#fff}
+.hp-btns{display:flex;flex-wrap:wrap;gap:10px}
+.hp-b{padding:8px 15px;border-radius:14px;font-weight:800;font-size:14px;font-family:inherit;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.32);cursor:pointer}
+.hp-b.g{background:#FBBF24;color:#172554;border-color:#FBBF24;box-shadow:0 10px 22px rgba(251,191,36,.35)}
+.hp-wc{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:9px 14px;position:relative;z-index:1}
+.hp-welcome .hp-wc h4{margin:0 0 10px;font-weight:800;font-size:13px;color:#fff!important;opacity:.95}
+.hp-bars{display:flex;align-items:flex-end;gap:9px;height:46px}
+.hp-bars div{flex:1;border-radius:8px 8px 3px 3px;background:linear-gradient(#FBBF24,#f59e0b);min-height:8px;transition:height .8s cubic-bezier(.2,.8,.2,1)}
+.hp-days{display:flex;gap:9px;margin-top:6px}.hp-days span{flex:1;text-align:center;font-weight:700;font-size:11px;color:#fff;opacity:.85}
+.hp-trust{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 10px}
+.hp-tb{display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:9px 12px;box-shadow:0 6px 16px rgba(23,37,84,.06)}
+.hp-tb i{flex:0 0 34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#FBBF24,#f59e0b);display:grid;place-items:center;font-weight:900;font-size:16px;color:#172554;font-style:normal}
+.hp-tb b{display:block;font-weight:800;font-size:13.5px;color:var(--fg)}.hp-tb span{display:block;font-weight:600;font-size:12px;line-height:1.3;color:var(--muted)}
+.hp-paths{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0}
+.hp-pth{border-radius:22px;padding:18px 22px;position:relative;overflow:hidden;min-height:0}
+.hp-pth.t{background:linear-gradient(135deg,#1D4ED8,#172554);color:#fff;box-shadow:0 18px 40px rgba(23,37,84,.28)}
+.hp-pth.t::after{content:"";position:absolute;right:-50px;bottom:-60px;width:220px;height:220px;border-radius:50%;background:rgba(96,165,250,.28);pointer-events:none}
+.hp-pth.s{background:var(--panel);border:2px solid #FBBF24;color:var(--fg);box-shadow:0 14px 32px rgba(251,191,36,.22)}
+.hp-pth .ic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-weight:900;font-size:21px;margin-bottom:8px}
+.hp-pth.t .ic{background:#FBBF24;color:#172554}.hp-pth.s .ic{background:#172554;color:#FBBF24}
+.hp-pth h3{margin:0 0 4px;font-weight:900;font-size:21px;line-height:1.1;color:inherit}.hp-pth p{margin:0 0 12px;font-weight:600;font-size:14px;line-height:1.5;opacity:.9;max-width:380px;color:inherit}
+.hp-btn1{padding:10px 20px;border-radius:14px;background:#FBBF24;color:#172554;font-weight:800;font-size:15px;font-family:inherit;border:0;cursor:pointer;position:relative;z-index:1}
+.hp-pth .row{display:flex;gap:10px;max-width:440px}.hp-pth input{flex:1;min-width:0;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--soft);color:var(--fg);font-weight:600;font-size:14px;font-family:inherit}
+.hp-btn2{padding:10px 18px;border-radius:14px;background:linear-gradient(135deg,#1D4ED8,#172554);color:#fff;font-weight:800;font-size:15px;font-family:inherit;border:0;cursor:pointer}
+.hp-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:12px 0}
+.hp-stat{background:linear-gradient(135deg,#1D4ED8,#172554);color:#fff;border-radius:18px;padding:14px 16px;position:relative;overflow:hidden;box-shadow:0 10px 22px rgba(23,37,84,.22)}
+.hp-stat::before{content:"";position:absolute;right:-20px;top:-20px;width:90px;height:90px;border-radius:50%;background:rgba(251,191,36,.25)}
+.hp-stat b{display:block;font-weight:900;font-size:30px;line-height:1;color:#FBBF24;letter-spacing:-1px}
+.hp-stat b em{font-style:normal}
+.hp-stat > span{display:block;margin-top:6px;font-weight:700;font-size:13.5px;line-height:1.3;color:#fff}
+.hp-stat small{display:block;margin-top:2px;font-weight:600;font-size:11.5px;color:#fff;opacity:.72}
+.hp-how{background:var(--panel);border-radius:22px;padding:18px 24px 20px;margin:12px 0;box-shadow:0 10px 30px rgba(23,37,84,.08);border:1px solid var(--line)}
+.hp-how h3{margin:0 0 14px;font-weight:900;font-size:22px;line-height:1.1;color:var(--fg)}.hp-how h3 em{font-style:normal;color:var(--blue)}
+.hp-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;position:relative}
+.hp-line{position:absolute;left:16.6%;right:16.6%;top:24px;height:4px;border-radius:4px;background:var(--line)}
+.hp-line i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,#FBBF24,#f59e0b);transition:width 1.6s cubic-bezier(.3,.7,.2,1)}
+.hp-how.go .hp-line i{width:100%}
+.hp-stp{position:relative;text-align:center;padding:0 10px}
+.hp-num{width:50px;height:50px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;font-weight:900;font-size:22px;color:#fff;background:linear-gradient(135deg,#1D4ED8,#172554);box-shadow:0 0 0 6px var(--panel),0 12px 22px rgba(29,78,216,.35);position:relative;z-index:1;transform:scale(.7);opacity:.35;transition:transform .5s cubic-bezier(.3,1.6,.4,1),opacity .5s}
+.hp-how.go .hp-num{transform:scale(1);opacity:1}.hp-how.go .hp-stp:nth-child(2) .hp-num{transition-delay:.5s}.hp-how.go .hp-stp:nth-child(3) .hp-num{transition-delay:1s}
+.hp-stp b{display:block;font-weight:800;font-size:17px;color:var(--fg)}.hp-stp span{display:block;margin-top:4px;font-weight:600;font-size:13.5px;line-height:1.4;color:var(--muted)}
+.hp-tour{background:var(--panel);border-radius:22px;padding:18px 24px 20px;margin:12px 0;border:1px solid var(--line);box-shadow:0 12px 32px rgba(23,37,84,.08)}
+.hp-tour h3{margin:0 0 10px;font-weight:900;font-size:22px;color:var(--fg)}.hp-tour h3 em{font-style:normal;color:var(--blue)}
+.hp-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.hp-tabs button{padding:8px 16px;border-radius:999px;font-weight:800;font-size:14px;font-family:inherit;background:var(--soft);color:var(--muted);border:2px solid transparent;cursor:pointer}
+.hp-tabs button.on{background:linear-gradient(135deg,#1D4ED8,#172554);color:#fff;border-color:#FBBF24;box-shadow:0 10px 20px rgba(29,78,216,.3)}
+.hp-pn{display:none;grid-template-columns:1fr 1.2fr;gap:24px;align-items:center}.hp-pn.on{display:grid;animation:hpfade .45s ease}
+@keyframes hpfade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.hp-pn ul{margin:0;padding:0;list-style:none}.hp-pn li{margin:0 0 12px;padding-left:26px;position:relative;font-weight:700;font-size:15px;line-height:1.4;color:var(--fg)}
+.hp-pn li::before{content:"";position:absolute;left:0;top:4px;width:14px;height:14px;border-radius:50%;background:#FBBF24;box-shadow:0 0 0 4px rgba(251,191,36,.25)}
+.hp-mock{background:linear-gradient(135deg,#172554,#1D4ED8);border-radius:22px;padding:18px;box-shadow:0 18px 36px rgba(23,37,84,.28);color:#fff;display:grid;gap:10px}
+.hp-mock.eye{grid-template-columns:1fr 1fr 130px}
+.hp-tl{height:90px;border-radius:14px;background:#0f1d4a;position:relative;display:grid;place-items:center;color:#fff;font-weight:800;font-size:22px}
+.hp-tl b{position:absolute;left:8px;bottom:8px;padding:4px 9px;border-radius:999px;font-weight:800;font-size:11px;color:#fff}
+.hp-ring{grid-row:1/3;grid-column:3;border-radius:16px;background:#fff;display:grid;place-items:center}
+.hp-ring div{width:84px;height:84px;border-radius:50%;background:conic-gradient(#16a34a 0 86%,#e3e8ff 0);display:grid;place-items:center}
+.hp-ring div::after{content:"86%";width:62px;height:62px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:900;font-size:18px;color:#172554}
+.hp-rowm{display:grid;grid-template-columns:90px 1fr 44px;gap:10px;align-items:center;font-weight:700;font-size:13px}
+.hp-rowm i{height:10px;border-radius:6px;background:rgba(255,255,255,.18);position:relative;overflow:hidden;display:block}.hp-rowm i::after{content:"";position:absolute;inset:0;width:var(--w);background:linear-gradient(90deg,#FBBF24,#f59e0b);border-radius:6px}
+.hp-chart{display:flex;align-items:flex-end;gap:10px;height:110px}.hp-chart div{flex:1;border-radius:8px 8px 3px 3px;background:linear-gradient(#FBBF24,#f59e0b)}
+.hp-chips{display:flex;gap:8px}.hp-chips span{padding:7px 14px;border-radius:999px;background:rgba(255,255,255,.16);font-weight:800;font-size:12.5px}
+.hp-sw{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border-radius:14px;background:rgba(255,255,255,.1);font-weight:700;font-size:13.5px}
+.hp-sw b{padding:4px 12px;border-radius:999px;background:#FBBF24;color:#172554;font-size:12px}
+/* new look for the 11 cards */
+html body #v-dashboard #features > article.card{border-top:6px solid #1D4ED8!important;border-radius:22px!important}
+.hp-wm{position:absolute;right:14px;bottom:-12px;font-weight:900;font-size:92px;line-height:1;color:rgba(37,99,235,.09);pointer-events:none;z-index:0}
+.hp-c2 .hp-open{background:rgba(251,191,36,.25);color:#92400e}.hp-c3 html.hp-js .hp-reveal{opacity:0;transform:translateY(18px);transition:opacity .65s ease,transform .65s ease}
+html.hp-js .hp-reveal.in{opacity:1;transform:none}
+@media (max-width:800px){
+  .hp-welcome,.hp-paths,.hp-pn{grid-template-columns:1fr}
+  .hp-trust,.hp-strip{grid-template-columns:repeat(2,1fr)}
+  .hp-steps{grid-template-columns:1fr;gap:26px}.hp-line{display:none}
+  .hp-mock.eye{grid-template-columns:1fr 1fr}.hp-ring{grid-row:auto;grid-column:1/-1;padding:10px}
+  .hp-pth .row{flex-wrap:wrap}
+}
+@media (prefers-reduced-motion:reduce){
+  html.hp-js .hp-reveal{opacity:1!important;transform:none!important;transition:none!important}
+  .hp-line i{width:100%!important;transition:none}.hp-num{transform:none!important;opacity:1!important;transition:none}.hp-pn.on{animation:none}.hp-bars div{transition:none}
+}
+html body #v-dashboard #features > article.card{min-height:0!important}
+.hp-tot{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.hp-tot div{background:var(--soft);border-radius:14px;padding:9px 11px}
+.hp-tot b{display:block;font-weight:900;font-size:22px;line-height:1.1;color:var(--blue)}
+.hp-tot span{display:block;margin-top:2px;font-weight:700;font-size:11.5px;line-height:1.25;color:var(--muted)}
+.hp-tips{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:7px}
+.hp-tips li{position:relative;padding-left:20px;font-weight:600;font-size:13px;line-height:1.4;color:var(--fg)}
+.hp-tips li::before{content:"";position:absolute;left:0;top:5px;width:10px;height:10px;border-radius:50%;background:#FBBF24;box-shadow:0 0 0 3px rgba(251,191,36,.25)}
+html body #v-dashboard #features > article.card{padding-bottom:18px!important}
+html body #v-dashboard #features{gap:16px!important}
+</style>
 </head>
 <body>
 
@@ -9724,6 +9821,15 @@ html[data-theme="dark"] .lnk {
     </header>
 
     <div id="v-dashboard" class="vwrap">
+    <section class="hp-welcome hp-reveal" id="hpWelcome">
+      <div>
+        <small id="hpGreet">Welcome</small>
+        <h2>Welcome back, <em id="hpName">friend</em></h2>
+        <p id="hpLine">Start your first class below. It takes one click.</p>
+        <div class="hp-btns"><button type="button" class="hp-b g" id="hpAgain">Start a class</button><button type="button" class="hp-b" id="hpRep">Open reports</button></div>
+      </div>
+      <div class="hp-wc"><h4 id="hpWcT" style="color:#fff!important">Classes this week</h4><div class="hp-bars" id="hpBars"></div><div class="hp-days" id="hpDays"></div></div>
+    </section>
     <section class="top-grid">
       <div class="hero" id="start">
         <span class="badge"><i></i>Online and ready</span>
@@ -9836,7 +9942,48 @@ html[data-theme="dark"] .lnk {
         <div id="last" class="muted">No class yet. Start a meeting and your summary will appear here.</div>
         <h3 class="gap">Recent meetings</h3>
         <div id="recent" class="muted">Nothing yet.</div>
+        <h3 class="gap">Your totals</h3>
+        <div class="hp-tot" id="hpTot"></div>
+        <h3 class="gap">Before you start</h3>
+        <ul class="hp-tips"><li>Share the code on WhatsApp. Students need no install.</li><li>Keep this page open and the screen on during the class.</li><li>Test your connection once on the teacher's and the student's phone.</li></ul>
       </div>
+    </section>
+
+    <section class="hp-trust hp-reveal" aria-label="Why MeetLite">
+      <div class="hp-tb"><i>&#10003;</i><div><b>Video never saved</b><span>Eye check runs on the student's phone</span></div></div>
+      <div class="hp-tb"><i>&#8599;</i><div><b>No install</b><span>Students join from a link</span></div></div>
+      <div class="hp-tb"><i>&#9679;</i><div><b>Any browser</b><span>Phone, tablet or laptop</span></div></div>
+      <div class="hp-tb"><i>&#9733;</i><div><b>Made for classrooms</b><span>Final year project, DAE CIT</span></div></div>
+    </section>
+    <section class="hp-paths hp-reveal" aria-label="Teacher or student">
+      <div class="hp-pth t"><div class="ic">T</div><h3>I am a teacher</h3><p>Start a live class in one click and share the link on WhatsApp.</p><button type="button" class="hp-btn1" id="hpTeach">Start a class</button></div>
+      <form class="hp-pth s" id="hpJoinForm"><div class="ic">S</div><h3>I am a student</h3><p>Type the code your teacher sent you and join. No install needed.</p><div class="row"><input id="hpCode" placeholder="Meeting code or link" aria-label="Meeting code or link" required autocomplete="off"><button class="hp-btn2" type="submit">Join</button></div></form>
+    </section>
+    <section class="hp-strip hp-reveal" id="hpStrip" aria-label="MeetLite in numbers">
+      <div class="hp-stat"><b><em data-count="1">1</em></b><span>link starts a class</span><small>no install for students</small></div>
+      <div class="hp-stat"><b><em data-count="5">5</em> sec</b><span>eye-check blocks</span><small>awake, drowsy, asleep, away</small></div>
+      <div class="hp-stat"><b><em data-count="0">0</em></b><span>videos saved</span><small>only one status word is sent</small></div>
+      <div class="hp-stat"><b>PDF + CSV</b><span>report after class</span><small>minutes and attention per student</small></div>
+    </section>
+    <section class="hp-how hp-reveal" id="hpHow">
+      <h3>Start a class in <em>3 steps</em></h3>
+      <div class="hp-steps"><div class="hp-line"><i></i></div>
+        <div class="hp-stp"><div class="hp-num">1</div><b>Start meeting</b><span>Type the subject, press Start. A code is made for you.</span></div>
+        <div class="hp-stp"><div class="hp-num">2</div><b>Share on WhatsApp</b><span>Students open the link in their browser and join.</span></div>
+        <div class="hp-stp"><div class="hp-num">3</div><b>Watch the class live</b><span>See who is awake, drowsy or away. Get the report after.</span></div>
+      </div>
+    </section>
+    <section class="hp-tour hp-reveal" id="hpTour">
+      <h3>See what <em>MeetLite</em> does</h3>
+      <div class="hp-tabs" role="tablist"><button type="button" role="tab" class="on" data-t="0">Eye Check</button><button type="button" role="tab" data-t="1">Attendance</button><button type="button" role="tab" data-t="2">Reports</button><button type="button" role="tab" data-t="3">Security</button></div>
+      <div class="hp-pn on" data-p="0"><ul><li>Each student's own browser checks the eyes</li><li>Only one status word goes to the teacher</li><li>Live class attention percentage</li></ul>
+        <div class="hp-mock eye"><div class="hp-tl">A<b style="background:#16a34a">Awake</b></div><div class="hp-tl">B<b style="background:#f59e0b">Drowsy</b></div><div class="hp-ring"><div></div></div><div class="hp-tl">C<b style="background:#16a34a">Awake</b></div><div class="hp-tl">D<b style="background:#64748b">Away</b></div></div></div>
+      <div class="hp-pn" data-p="1"><ul><li>Minutes and % for each student</li><li>Late joiners and early leavers shown</li><li>Saved for every class</li></ul>
+        <div class="hp-mock"><div class="hp-rowm"><span>Ali</span><i style="--w:96%"></i><span>38 min</span></div><div class="hp-rowm"><span>Sara</span><i style="--w:88%"></i><span>35 min</span></div><div class="hp-rowm"><span>Bilal</span><i style="--w:62%"></i><span>25 min</span></div><div class="hp-rowm"><span>Hina</span><i style="--w:34%"></i><span>14 min</span></div></div></div>
+      <div class="hp-pn" data-p="2"><ul><li>Download as PDF or CSV (Excel, Google Sheets)</li><li>Open any past class again</li><li>Kept in this browser</li></ul>
+        <div class="hp-mock"><div class="hp-chart"><div style="height:45%"></div><div style="height:70%"></div><div style="height:55%"></div><div style="height:90%"></div><div style="height:65%"></div><div style="height:100%"></div></div><div class="hp-chips"><span>PDF</span><span>CSV</span><span>Open again</span></div></div></div>
+      <div class="hp-pn" data-p="3"><ul><li>Mute or unmute one student, or everyone</li><li>Camera off and block sharing, per student</li><li>Removed students stay in the attendance report</li></ul>
+        <div class="hp-mock"><div class="hp-sw">Microphone <b>Muted</b></div><div class="hp-sw">Camera <b>Off</b></div><div class="hp-sw">Screen sharing <b>Blocked</b></div></div></div>
     </section>
 
     <section class="cards" id="features">
@@ -13327,6 +13474,79 @@ window.MLCloud = (function () {
   document.addEventListener("click", function (e) { if (menu && !e.target.closest(".sbmenu") && !(opener && opener.contains(e.target))) closeMenu(); }, true);
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeMenu(); var v = document.querySelector(".sbview"); if (v) v.remove(); } });
   window.addEventListener("resize", closeMenu);
+})();
+</script>
+<script>
+/* Home page additions: welcome banner (real classes), teacher / student paths, numbers, steps, tabs, card look. */
+(function () {
+  var $h = function (id) { return document.getElementById(id); };
+  document.documentElement.classList.add("hp-js");
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function refresh() {
+    try {
+      var hr = new Date().getHours(), name = (window.profName && profName()) || "friend";
+      $h("hpGreet").textContent = hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening";
+      $h("hpName").textContent = name;
+      var h = (typeof getHist === "function" ? getHist() : []), last = h.find(function (x) { return x.ended; }) || h[0];
+      var btn = $h("hpAgain");
+      if (last) {
+        var st = stats(last);
+        $h("hpLine").textContent = "Your last class was " + last.title + ": " + st.avg + "% average attention, " + st.n + " of " + last.limit + " students came. Ready for the next one?";
+        btn.textContent = "Start again: " + last.title; btn.dataset.title = last.title;
+      } else { $h("hpLine").textContent = "Start your first class below. It takes one click."; btn.textContent = "Start a class"; delete btn.dataset.title; }
+      var days = [], counts = [], names = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], now = new Date();
+      for (var i = 6; i >= 0; i--) { var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i); days.push(d); counts.push(0); }
+      h.forEach(function (x) { var t = new Date(x.date); for (var j = 0; j < 7; j++) { if (t.getFullYear() === days[j].getFullYear() && t.getMonth() === days[j].getMonth() && t.getDate() === days[j].getDate()) counts[j]++; } });
+      var mx = Math.max.apply(null, counts), total = counts.reduce(function (a, b) { return a + b; }, 0);
+      $h("hpBars").innerHTML = counts.map(function (c) { return '<div style="height:' + (mx ? Math.max(10, Math.round(100 * c / mx)) : 10) + '%" title="' + c + ' class' + (c === 1 ? "" : "es") + '"></div>'; }).join("");
+      $h("hpDays").innerHTML = days.map(function (d) { return "<span>" + names[d.getDay()] + "</span>"; }).join("");
+      var seen = 0, sum = 0, cnt = 0; h.forEach(function (x) { (x.rows || []).forEach(function (r) { seen++; sum += r.awake_pct || 0; cnt++; }); });
+      $h("hpTot").innerHTML = '<div><b>' + h.length + '</b><span>classes held</span></div><div><b>' + seen + '</b><span>student visits</span></div><div><b>' + (cnt ? Math.round(sum / cnt) : 0) + '%</b><span>average attention</span></div>';
+      $h("hpWcT").textContent = total ? "Classes in the last 7 days: " + total : "Classes this week: none yet";
+    } catch (e) {}
+  }
+  window.hpRefresh = refresh;
+  if (window.renderHome) { var _rh = renderHome; renderHome = function () { _rh(); refresh(); }; }
+  if (window.goView) { var _gv = goView; goView = function (v) { var r = _gv(v); if (v === "dashboard") refresh(); return r; }; }
+  refresh();
+
+  function toStart() { var el = $h("start"); if (el && el.scrollIntoView) el.scrollIntoView({behavior: reduce ? "auto" : "smooth", block: "start"}); setTimeout(function () { var t = $h("title"); if (t) t.focus(); }, reduce ? 0 : 450); }
+  $h("hpAgain").addEventListener("click", function () { var t = this.dataset.title; if (t && $h("title")) $h("title").value = t; toStart(); });
+  $h("hpTeach").addEventListener("click", toStart);
+  $h("hpRep").addEventListener("click", function () { try { goView("reports"); } catch (e) {} });
+  $h("hpJoinForm").addEventListener("submit", function (e) { e.preventDefault(); var v = $h("hpCode").value.trim(); if (!v) return; $h("code").value = v; $h("joinForm").dispatchEvent(new Event("submit", {cancelable: true, bubbles: true})); });
+
+  // tabs
+  document.querySelectorAll("#hpTour .hp-tabs button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      document.querySelectorAll("#hpTour .hp-tabs button").forEach(function (x) { x.classList.toggle("on", x === b); x.setAttribute("aria-selected", x === b ? "true" : "false"); });
+      document.querySelectorAll("#hpTour .hp-pn").forEach(function (p) { p.classList.toggle("on", p.dataset.p === b.dataset.t); });
+    });
+  });
+
+  // card look: coloured edge, big number, Open tag (the card itself already opens on click)
+  document.querySelectorAll("#features > article.card").forEach(function (c, i) {
+    
+    c.insertAdjacentHTML("beforeend", '<span class="hp-wm" aria-hidden="true">' + String(i + 1).padStart(2, "0") + '</span>');
+  });
+
+  // appear on scroll, count up numbers, draw the steps line
+  function countUp(box) {
+    box.querySelectorAll("[data-count]").forEach(function (el) {
+      var to = +el.dataset.count; if (reduce || !to) { el.textContent = to; return; }
+      var t0 = null; el.textContent = "0";
+      (function step(ts) { if (t0 === null) t0 = ts; var p = Math.min(1, (ts - t0) / 1100); el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); })(performance.now());
+    });
+  }
+  var items = document.querySelectorAll(".hp-reveal");
+  function show(el) { el.classList.add("in"); if (el.id === "hpStrip") countUp(el); if (el.id === "hpHow") el.classList.add("go"); }
+  if (!("IntersectionObserver" in window) || reduce) { items.forEach(show); }
+  else {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { show(e.target); io.unobserve(e.target); } }); }, {threshold: 0.18});
+    items.forEach(function (el) { io.observe(el); });
+    setTimeout(function () { items.forEach(function (el) { if (!el.classList.contains("in") && el.getBoundingClientRect().top < innerHeight) show(el); }); }, 600);
+  }
 })();
 </script>
 </body>
